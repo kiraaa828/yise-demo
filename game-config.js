@@ -39,7 +39,7 @@ const config={
  sanctum:{widthRatio:1.3,platformHeight:120,platformWidth:.145,platformCenters:[.23,.77],spawnLeft:.385},
  world:{length:4600,ground:550,startX:160,playerMinX:100,playerMaxX:3990,encounterMaxX:4020,enemyMinX:60,enemyMaxX:4450,enemySpawnDistance:300},
  // 0 加速/减速表示即时响应，沿用原本按下即走、松开即停的手感。
- player:{shortDash:{duration:.14,distance:118,cooldown:.24,buffer:.12,playerRadius:15},moveSpeed:145,acceleration:0,groundDeceleration:0,airControl:1,encounterSpeedScale:.8,maxJumps:2,lockedMaxJumps:1,
+ player:{shortDash:{duration:.14,distance:118,cooldown:.24,buffer:.12,playerRadius:15},moveSpeed:210,acceleration:0,groundDeceleration:0,airControl:1,encounterSpeedScale:.8,maxJumps:2,lockedMaxJumps:1,
   jump:{firstVelocity:-560,secondVelocity:-490,secondRingDuration:.24,gravity:1500,releaseVelocity:-300,coyoteTime:0,buffer:.12,preparation:.05,landing:.14}},
  input:{wheelFocus:{scale:1.30,enter:.42,exit:.30},wheelDeadZone:14,wheelSlow:{scale:.18,enter:.08,limit:1.2,exit:.20,cooldown:.70}},
  practice:{

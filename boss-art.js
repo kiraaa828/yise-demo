@@ -378,21 +378,27 @@ function groundBladeTrail(c,b){
   if(travel>=32)break;
  }
  if(travel<1)return;
+ const fast=b.beat==='cut-fast',heavy=b.beat==='cut-final'||b.beat==='cut-slow';
+ const width=heavy?12:fast?5:8;
  const tips=samples.map(({tip})=>tip);
  const inner=samples.map(({tip:[x,y],root:[rx,ry],travel:distance})=>{
   const dx=rx-x,dy=ry-y,length=Math.hypot(dx,dy)||1;
   const taper=Math.sin(Math.PI*distance/travel)/length;
-  return [x+(dx*4-dy*1.4)*taper,y+(dy*4+dx*1.4)*taper];
+  return [x+(dx-dy*.25)*width*taper,y+(dy+dx*.25)*width*taper];
  });
  const ink=c.createLinearGradient(...tips.at(-1),...tips[0]);
  ink.addColorStop(0,rgba(fxColors.red,0));
- ink.addColorStop(.52,rgba('197,65,86',.54));
- ink.addColorStop(1,rgba('226,103,112',.68));
+ ink.addColorStop(.5,rgba([184,27,65],.65));
+ ink.addColorStop(1,rgba([236,60,98],.92));
+ const core=c.createLinearGradient(...tips.at(-1),...tips[0]);
+ core.addColorStop(0,rgba([224,39,80],0));
+ core.addColorStop(.64,rgba([255,112,145],.56));
+ core.addColorStop(1,rgba([255,224,233],.84));
  c.save();
  c.globalAlpha*=fade*clamp(travel/9);
  trace(c,[...tips,...inner.reverse()]);
  c.closePath();c.fillStyle=ink;c.fill();
- trace(c,tips);c.strokeStyle=ink;c.lineWidth=.8;c.lineJoin='round';c.stroke();
+ trace(c,tips);c.strokeStyle=core;c.lineWidth=heavy?1.35:fast?.8:1.1;c.lineJoin='round';c.stroke();
  c.restore();
 }
 
@@ -424,7 +430,7 @@ function delayedEdge(c,b,length,scale,wx,wy,angle){
  c.restore();
 }
 function groundStaffCharge(b,strike){
- if(strike)return 0;
+ if(strike)return .36*(1-clamp((b.progress-.52)/.36));
  if(b.kind==='charged-hew'&&!b.interrupted){
   if(b.beat==='drag'){
    // The raised pose reads first. Gather the existing warm light at the hold.
