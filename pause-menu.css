@@ -1,0 +1,90 @@
+/* Pause carries the title's cool silver type and quiet pigment, without replacing the live scene. */
+#paused {
+ --title-serif:"Noto Serif SC","Songti SC","STSong","SimSun",serif;
+ z-index:12; display:grid; place-items:center; text-align:left;
+ background:linear-gradient(120deg,rgba(10,12,17,.90),rgba(15,16,23,.83) 44%,rgba(9,11,15,.93));
+ -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+ overflow:auto; overscroll-behavior:contain; isolation:isolate;
+}
+.pause-layout {position:relative; width:min(1050px,86vw); min-height:min(535px,80vh); display:grid; grid-template-columns:1fr minmax(300px,.88fr); gap:clamp(26px,8vw,118px); align-items:center; padding:34px 0;}
+.pause-brand {position:relative; isolation:isolate; align-self:center; display:grid; justify-items:center; text-align:center; min-width:0; padding:26px 0;}
+.pause-ink {position:absolute; z-index:-1; pointer-events:none; inset:-55px -16% -70px; overflow:hidden;
+ mask-image:radial-gradient(ellipse at 50% 54%,#000 22%,#000a 51%,transparent 76%);}
+.pause-ink i {position:absolute; inset:10% 5%; mix-blend-mode:screen; filter:blur(14px);
+ background:radial-gradient(ellipse at 31% 49%,#802333a0 2%,#a231414d 20%,transparent 52%),
+  radial-gradient(ellipse at 57% 65%,#98703788 0%,#875b2d42 19%,transparent 57%),
+  radial-gradient(ellipse at 71% 44%,#284fa785 1%,#2a4e9c4d 23%,transparent 60%);
+ transform:rotate(-18deg) scale(1.1); animation:pause-ink 24s ease-in-out infinite alternate;}
+.pause-ink i+ i {inset:6% 8% 21% 2%;opacity:.26;filter:blur(28px);transform:rotate(17deg) scale(1.14);animation-delay:-9s;}
+@keyframes pause-ink {to{transform:translate(4%,2%) rotate(-10deg) scale(1.19);}}
+.pause-kicker {display:flex; gap:12px; align-items:center; color:#abb4bc; font:11px/1.4 Georgia,serif; letter-spacing:.32em;}
+.pause-mark {width:14px;height:14px;stroke:#b6c0c8;fill:none;opacity:.74;}
+ #paused h2 {display:flex;gap:.22em;width:max-content;max-width:100%;margin:16px 0 30px;white-space:nowrap;
+ font:700 clamp(52px,7.8vw,102px)/.98 var(--title-serif);letter-spacing:.045em;text-shadow:none;
+ color:#eff0f3;background:linear-gradient(151deg,#fcfcfc 11%,#c4cdd2 42%,#f3f4f1 56%,#8796a2 92%);background-clip:text;
+ -webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 4px #07090c) drop-shadow(0 0 14px #d2e6f92a);}
+#paused .pause-volume {grid-template-columns:38px minmax(85px,1fr) 38px; gap:10px; width:min(315px,100%);margin:0;align-items:center;}
+#paused .pause-volume :is(#pause-mute,#master-volume-value){justify-self:center;}
+.pause-volume-title {display:block;color:#aab2b9;letter-spacing:.17em;font-size:10px;margin-bottom:8px;}
+#pause-mute {border:0;background:none;margin:0;padding:5px;color:#bfc8cf;width:32px;height:34px;}
+#pause-mute svg {width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;}
+#pause-mute[aria-pressed=false] .sound-on,#pause-mute[aria-pressed=true] .sound-off {display:none;}
+#paused #master-volume {height:30px;min-width:0;cursor:pointer;accent-color:#b3c1c9;}
+#paused #master-volume:focus-visible {outline:1px solid #c5a777;outline-offset:3px;}
+.pause-pages {display:grid;min-width:0;align-items:center;}
+.pause-pane {grid-area:1/1; align-self:center; opacity:1; transform:translateX(0); transition:opacity .23s,transform .28s,visibility .25s;}
+#paused[data-pane=keys] #pause-menu,#paused:not([data-pane=keys]) #pause-bindings {visibility:hidden;opacity:0;transform:translateX(13px);pointer-events:none;}
+#pause-menu {display:grid;gap:clamp(0px,.8vh,8px);}
+#paused .pause-option {display:grid;place-items:center;min-height:clamp(42px,8vh,73px);
+ margin:0;padding:7px 9px 11px;border:0;background:none;
+ font:500 clamp(19px,2.65vw,37px)/1.15 var(--title-serif);letter-spacing:.09em;color:#c2c7cb;}
+#paused .pause-option .title-vine {top:calc(50% + .33em);left:13%;width:74%;height:.49em;}
+#paused .pause-option:is(:hover,:focus-visible) .title-label {transform:translateX(-10px);color:#fff3da;text-shadow:0 0 18px #e9bf8580;}
+#paused .pause-option:is(:hover,:focus-visible) .title-label::before {transform:translate(0,-50%) rotate(45deg) scale(1);opacity:1;}
+#paused .pause-option:is(:hover,:focus-visible) .title-vine {opacity:1;transform:translateX(-10px) scaleX(1);}
+#pause-menu {margin-block:12px;}
+#pause-bindings h3 {margin:0 0 8px;color:#e8edf0;font:500 clamp(23px,3vw,36px)/1.2 var(--title-serif);letter-spacing:.13em;}
+#paused .pause-status {min-height:2.9em;margin:6px 0;color:#b7bec8;font:11px/1.45 "Microsoft YaHei","PingFang SC",sans-serif;letter-spacing:.035em;}
+.binding-row {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;min-height:33px;
+ color:#d4dbe1;border-bottom:1px solid #a0a8b21b;font-size:12px;}
+.binding-key {padding:3px 10px;margin:1px 0;min-height:28px;min-width:57px;max-width:156px;
+ color:#e4ecef;background:#2228318a;border:1px solid #5b6776;border-radius:3px;font:12px/1.2 ui-monospace,monospace;white-space:nowrap;}
+.binding-key:is(:hover,:focus-visible) {background:#303941;}
+.binding-key[aria-pressed=true] {color:#fff1d6;border-color:#c39766;background:#382d26;}
+.pause-actions {display:flex;justify-content:space-between;gap:10px;margin-top:12px;}
+.pause-actions button {border:0;padding:3px 1px;color:#c5cbd2;background:none;font-size:12px;}
+.pause-actions button:hover {color:#fff1d6;}
+#paused .pause-hint {margin:11px 0 0;color:#9ba6b1;font:10px/1.4 "Microsoft YaHei",sans-serif;letter-spacing:.05em;}
+#paused button:focus-visible {outline:1px solid #dbc194;outline-offset:3px;}
+@media (max-width:690px) {
+ .pause-layout {width:min(88vw,450px);grid-template-columns:1fr;gap:14px;align-content:start;padding:clamp(16px,5vh,48px) 0;min-height:0;}
+ .pause-brand {padding:6px 0 10px;}
+ .pause-ink {inset:-35% -8% -40% -8%;}
+ #paused h2 {margin:8px 0 15px;font-size:clamp(45px,13vw,67px);}
+ #pause-menu {margin-block:0;}
+ #paused .pause-option {min-height:40px;font-size:23px;}
+ #pause-bindings h3 {font-size:24px;}
+}
+@media (max-height:540px) and (min-width:691px) {
+ .pause-layout {min-height:0;padding:15px 0;}
+ .pause-brand {padding-block:15px;}
+ #paused h2 {font-size:clamp(33px,7vw,63px);}
+ .binding-row {min-height:26px;}
+ .binding-key {min-height:23px;}
+}
+@media (prefers-reduced-motion:reduce) {
+ .pause-pane,#paused .title-label,#paused .title-vine {transition:none;}
+ .pause-ink i {animation:none;}
+}
+
+/* A rehearsal-only toggle, separate from the normal combat i-frame state. */
+.pause-invincible[hidden],#invincible-status[hidden]{display:none}
+#paused .pause-invincible{width:min(238px,100%);margin:13px auto 0;display:flex;align-items:center;justify-content:space-between;padding:6px 12px;
+ border:1px solid #9da7ba4d;border-radius:4px;background:#0e141a99;color:#c9d3dc;font-size:12px;letter-spacing:.09em;cursor:pointer;}
+#paused .pause-invincible[hidden]{display:none}
+.pause-invincible span:last-child{display:inline-grid;place-content:center;min-width:27px;height:19px;border-radius:9px;color:#b9c1c9;background:#242c35}
+#paused .pause-invincible[aria-checked=true],#game #practice-invincible[aria-checked=true]{color:#ffdda3;border-color:#d8b174b5;}
+.pause-invincible[aria-checked=true] span:last-child{background:#d6b57e;color:#201911}
+.pause-invincible:focus-visible,#practice-invincible:focus-visible{outline:1px solid #f7dcac;outline-offset:3px}
+#invincible-status{position:absolute;top:100%;left:12px;color:#f6dfb6;background:#141820e0;
+ border:1px solid #caaa7280;border-radius:3px;padding:2px 7px;font:11px/1.5 system-ui,sans-serif;letter-spacing:.08em;pointer-events:none}

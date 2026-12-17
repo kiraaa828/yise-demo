@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><link rel="icon" href="data:,">
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>异色 · 地面交锋练习</title><link rel="stylesheet" href="style.css?v=wheel-obsidian-v1-story-intro-v3">
+  <link rel="stylesheet" href="ink-hud.css?v=skill-auras-v3">
+  <link rel="stylesheet" href="title-screen.css?v=ink-title-v1">
+  
+  <link rel="stylesheet" href="pause-menu.css?v=training-immunity-v1"><link rel="stylesheet" href="practice-guide.css?v=1">
+<style>
+ #start,#story-start,#character-tuning {display:none!important}
+ #ground-practice-badge {position:fixed;bottom:12px;left:50%;transform:translateX(-50%);
+  z-index:1000;color:#eee4d9;background:#161119e8;border:1px solid #73595e;
+  border-radius:3px;padding:5px 12px;pointer-events:none;font:500 13px/1.4 sans-serif;white-space:nowrap}
+ </style><link rel="stylesheet" href="boss-music.css"></head>
+<body>
+  <main id="game" aria-label="异色">
+    <div id="wheel-camera"><canvas id="scene" tabindex="-1" aria-label="黑白街道游戏画面"></canvas></div>
+    <svg class="hud-defs" width="0" height="0" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="hud-vine-metal" x1="15%" y1="0%" x2="80%" y2="100%">
+          <stop stop-color="#181a22"/><stop offset=".32" stop-color="#81848e"/><stop offset=".46" stop-color="#353840"/><stop offset=".70" stop-color="#080a0f"/><stop offset=".92" stop-color="#5d616a"/><stop offset="1" stop-color="#242731"/>
+        </linearGradient>
+        <linearGradient id="hud-vine-chroma">
+          <stop class="vine-color" stop-opacity=".14"/><stop offset=".33" class="vine-peak" stop-opacity=".8"/><stop offset=".68" class="vine-color" stop-opacity=".28"/><stop offset=".90" class="vine-peak" stop-opacity=".65"/><stop offset="1" class="vine-color" stop-opacity=".16"/>
+        </linearGradient>
+        <path id="hud-blood-vein" pathLength="100" d="M8 28C7 44 45 48 69 44c25-4 50-18 76-11 23 5 33 13 55 10 22-3 38-14 61-6"/>
+        <radialGradient id="hud-skill-ink" cx=".50" cy=".47" r=".57">
+          <stop class="hud-skill-ink-core" stop-opacity=".38"/>
+          <stop class="hud-skill-ink-core" offset=".46" stop-opacity=".19"/>
+          <stop class="hud-skill-ink-core" offset="1" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="hud-skill-ready" cx=".5" cy=".5" r=".52">
+          <stop stop-color="#eef3f7" stop-opacity=".40"/>
+          <stop class="hud-skill-ink-core" offset=".55" stop-opacity=".35"/>
+          <stop class="hud-skill-ink-core" offset="1" stop-opacity="0"/>
+        </radialGradient>
+
+        <radialGradient id="hud-slot-halo-light">
+          <stop class="hud-halo-mark" stop-opacity=".32"/>
+          <stop class="hud-halo-tone" offset=".45" stop-opacity=".30"/>
+          <stop class="hud-halo-tone" offset=".72" stop-opacity=".10"/>
+          <stop class="hud-halo-tone" offset="1" stop-opacity="0"/>
+        </radialGradient>
+        <g id="hud-slot-halo" fill="url(#hud-slot-halo-light)">
+          <ellipse cx="17" cy="9" rx="26" ry="16" transform="rotate(-29 17 9)"/>
+          <ellipse cx="71" cy="72" rx="28" ry="17" transform="rotate(-33 71 72)" opacity=".75"/>
+        </g>
+        <path id="hud-timer-arc" pathLength="100" d="M42 1a41 41 0 1 1 0 82 41 41 0 1 1 0-82"/>
+        <g id="hud-slot-frame">
+          <circle class="hud-slot-base" cx="42" cy="42" r="41"/>
+          <path class="hud-slot-ornament" d="M38 1h-5m13 0h5M38 83h-5m13 0h5M42-2.3 45.3 1 42 4.3 38.7 1Zm0 82 3.3 3.3-3.3 3.3-3.3-3.3Z"/>
+        </g>
+        <path id="hud-charge-diamond" d="M0-3.6 3.6 0 0 3.6-3.6 0Z"/>
+        <linearGradient id="hud-flame-body" x1=".19" y1=".9" x2=".81" y2=".09">
+          <stop class="hud-emblem-shadow"/><stop class="hud-emblem-color" offset=".52"/><stop class="hud-emblem-shadow" offset="1"/>
+        </linearGradient>
+        <linearGradient id="hud-emblem-light" x1=".09" y1=".94" x2=".72" y2=".08">
+          <stop class="hud-emblem-color"/><stop class="hud-emblem-mark" offset=".8"/><stop class="hud-emblem-color" offset="1"/>
+        </linearGradient>
+        <g id="hud-ink-flame">
+          <path fill="url(#hud-flame-body)" d="M2 29.9c6.4 2.1 9.4-.5 12.4-5.1 3.5-5.3 8-7.4 14.3-7.3 3.6 0 5.7-2.1 6.7-5.5 1.4 5.6-1.5 9.8-5.6 13.3-1.9 1.7-1.3 3 1.1 3.1 4.2.2 8.5-2.2 14.2-6.2-3.8 4.3-5.5 8.8-11.4 12.3-5.4 3.2-10.6 2.1-15.6.9C11.2 33.8 5.7 37.5 2 29.9Z"/>
+          <path fill="url(#hud-emblem-light)" d="M7.7 30.8c7.8-3.2 9.7-9.5 17.8-10.4 3.9-.4 6.3-1.8 8.1-4-2.1 4.1-5.7 4.6-9.1 6.2-4.8 2.3-4.6 5.9-1.2 7.8 4.5 2.6 9.3 2.3 15.5-1.5-5.9 5.1-10.9 6.1-17.6 4.2-5.9-1.7-8.7-2.2-13.5-2.3Z"/>
+          <path fill="var(--skill-mark)" opacity=".87" d="M9.8 29.3c5.2-2.7 7.1-7.9 13.3-8.2l2.8-.2c-7.4 2-8.2 6.6-16.1 8.4Z"/>
+          <path fill="url(#hud-emblem-light)" d="M9.5 19.7c2.9-1 5-2.8 7-5.5-.4 3.6-2.5 6.2-5.2 6.3-.9 0-1.4-.3-1.8-.8Zm29.6-3c2.2-.9 4-2.5 5.3-4.6-.2 2.7-1.6 4.8-3.8 5.3-.6.1-1.3-.2-1.5-.7ZM5.6 36c2.2.3 3.7 1.1 4.8 2.1-2.4 1.2-4 .4-4.8-2.1Z"/>
+        </g>
+        <g id="hud-ink-feather">
+          <path fill="url(#hud-flame-body)" d="M8 39c4.3-5.8 5.8-9.2 6.4-12.2.8-4.4 2.8-8.5 8.3-13.7l4.6-3.1c.3 6-1.5 11-3.5 14.7l-3.6 2.2 1.9.1c-2.2 3.1-5 4.7-7.9 5.7l-4.4 6.7Z"/>
+          <path fill="url(#hud-emblem-light)" d="M8 39c6.3-8.1 6.8-16.7 19.3-29-7.1 9.5-10.3 21.3-17.5 29.4Z"/>
+          <path fill="none" stroke="var(--skill-mark)" opacity=".67" stroke-width=".65" stroke-linecap="round" d="m16.3 28.5 5-2.3m-2.9-2.5 4.6-2.3m-2.6-2.1 4-2.8"/>
+        </g>
+        <g id="glyph-red-e">
+          <g transform="rotate(-43 24 24)">
+          <path fill="#5d293e" stroke="#ac727c" stroke-width=".65" d="M2 21.7h10v4.6H2l-.6-1.3v-2.1Z"/>
+          <path d="m3 22.3 2 3.5 2.1-3.5 2 3.5 1.6-3.5" stroke="#eca5af" stroke-width=".72" fill="none"/>
+          <ellipse cx="12.5" cy="24" rx="1.35" ry="4.2" fill="#e5a1a7" stroke="#7f364c" stroke-width=".6"/>
+          <path fill="url(#hud-flame-body)" stroke="#ef8399" stroke-width=".5" d="M13.8 21.5c11.8.2 22.1-.7 29.3-3.5-.4 2.2-2 3.6-3.9 4.4-7.8 3.4-16.8 4.4-25.4 4Z"/>
+          <path fill="none" stroke="#ffd6e0" stroke-width="1.1" stroke-linecap="round" d="M14.5 25.7c8.9.2 18.6-1.2 24.8-3.6l2.7-2"/>
+          </g><g transform="rotate(223 24 24)">
+          <path fill="#354255" stroke="#95a2b5" stroke-width=".65" d="M1.8 22H11v4H1.8l-.6-1.1v-1.8Z"/>
+          <path fill="#c1cad8" d="M11 19.8h2v8.4h-2Z"/>
+          <path fill="#b8c6d8" d="M13 21.4h27.4l5.3 2.6-5.3 2.6H13Z"/>
+          <path fill="#fafcff" d="M13 21.4h27.4l5.3 2.6H13Z"/>
+          <path fill="#7b8ca2" opacity=".9" d="M14 25.3h25.7l4.5-.8-3.8 2.1H14Z"/>
+          </g><path fill="#fff4dc" d="M24 20.7l.9 2.4 2.7-1.2-1.8 2.2 1.5 2.5-2.4-.9-.9 2.9-1-2.8-2.8 1 1.6-2.5-1.3-2.2 2.4.8Z"/>
+          <path d="m18.5 23-2-1m12.4-3.2 1.7-2.7m-.4 12.4 2 1.4m-11.8-.8-1.1 2.6" stroke="#ffad96" stroke-width="1.25" stroke-linecap="round" fill="none"/>
+        </g>
+        <g id="glyph-red-heavy">
+          <use href="#hud-ink-flame"/>
+        </g>
+        <g id="glyph-yellow-e">
+          <path fill="url(#hud-flame-body)" d="M32 7 44 17 31 29 20 18ZM16 21 27 31 15 43 4 33Z"/>
+          <path fill="url(#hud-emblem-light)" d="m32 7 1 10-13 1Zm-5 24-11-3-12 5 12-12Zm6-14 11 0-13 12Z"/>
+          <path fill="var(--skill-mark)" d="M5 27c6-5 11-7 20-8-7 3-12 5-20 8Zm18 11c6-4 11-7 20-8-6 2-11 5-20 8Z"/>
+          <path fill="#3b2920" d="m32 12 6 5-6 6-6-5Zm-16 15 5 4-6 6-5-4Z"/>
+        </g>
+        <g id="glyph-yellow-heavy">
+          <use href="#hud-ink-flame" transform="translate(1 -1)"/>
+        </g>
+        <g id="glyph-blue-e">
+          <path fill="url(#hud-flame-body)" d="M24 24C20 11 12 8 4 7c1 7 5 15 13 17-7 0-9 4-7 8 2 6 9 6 14-2 5 8 12 8 14 2 2-4 0-8-7-8 8-2 12-10 13-17-8 1-16 4-20 17Z"/>
+          <path fill="url(#hud-emblem-light)" d="M6 9c8 2 12 7 15 13C14 17 11 18 6 9Zm36 0c-8 2-12 7-15 13 7-5 10-4 15-13ZM11 31q1-5 10-6-3 6-10 6Zm26 0q-1-5-10-6 3 6 10 6Z"/>
+          <path fill="var(--skill-mark)" d="M24 19q4 7 0 16-4-9 0-16ZM6 30q-1 5-4 6 4 0 5-4Zm36 1q2 4 5 4-2 2-5-1Z"/>
+        </g>
+        <g id="glyph-blue-heavy">
+          <use href="#hud-ink-feather" transform="translate(-1 10) rotate(-22 16 29) scale(.69)" opacity=".69"/>
+          <use href="#hud-ink-feather" transform="translate(13 -4) rotate(-4 22 24)"/>
+          <use href="#hud-ink-feather" transform="translate(23 13) rotate(13 12 19) scale(.69)" opacity=".78"/>
+        </g>
+        <g id="glyph-black-e">
+          <path class="hud-glyph-outline" d="M9 29c2-8.8 8-15 15-18 7 3 13 9.2 15 18M24 16v20M16.5 29.5h15"/>
+        </g>
+        <g id="glyph-black-heavy">
+          <path class="hud-glyph-outline" d="M15 32 29 13l11-5-3.2 10.6L22 36ZM12 28l12 9m-8.5-4-6.2 7"/>
+        </g>
+      </defs>
+    </svg>
+    <header inert>
+      <div class="tools">
+        <button id="sound" type="button" aria-label="开启声音" aria-pressed="false" title="声音"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4Z"/><path class="sound-on" d="M16 8q5 4 0 8m3-11q6 7 0 14"/><path class="sound-off" d="m17 10 4 4m0-4-4 4"/></svg></button>
+        <details id="practice-tools" class="hidden">
+          <summary aria-label="试验设置" title="试验设置"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 3-.7 2.5-2 .9-2.4-1.1-2 3.4 2 1.7v2.3l-2 1.7 2 3.4 2.4-1.1 2 .9L10 20h4l.7-2.4 2-.9 2.4 1.1 2-3.4-2-1.7v-2.3l2-1.7-2-3.4-2.4 1.1-2-.9L14 3Z"/><circle cx="12" cy="11.5" r="3"/></svg></summary>
+          <section id="character-tuning" aria-labelledby="tuning-title">
+            <h2 id="tuning-title">角色参数</h2>
+            <div id="tuning-fields"></div>
+            <div class="tuning-actions">
+              <button id="tuning-reset" type="button">恢复默认</button>
+              <button id="tuning-save" type="button">保存参数</button>
+              <button id="tuning-copy" type="button">复制参数</button>
+            </div>
+            <p id="tuning-status" role="status"></p>
+            <textarea id="tuning-export" class="hidden" readonly aria-label="可手动复制的参数 JSON"></textarea>
+            <div class="tuning-practice"><button id="practice-boss" type="button">Boss 对练／重置（B）</button><button id="practice-exit-boss" type="button" class="hidden">返回街区对练</button><button id="sparring">开始对练</button><button id="reset-practice">重置练习</button><button id="practice-targets">三卫兵练习</button><button id="practice-mixed" aria-pressed="false">混合靶场</button><button id="practice-invincible" type="button" role="switch" aria-label="无敌模式" aria-checked="false">无敌 · 关</button></div>
+          </section>
+        </details>
+        <button id="pause" type="button" aria-label="暂停游戏" aria-pressed="false" title="暂停"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause-bars" d="M9 5v14m6-14v14"/><path class="pause-play" d="m9 5 10 7-10 7Z"/></svg></button>
+      </div>
+    </header>
+    <div id="location" class="hidden"></div>
+    <aside id="practice-guide" class="hidden" aria-label="三色练习">
+      <button id="practice-tour" type="button">◇ 三色实战引导</button>
+      <section id="practice-room" hidden aria-labelledby="practice-room-title">
+        <nav class="practice-route" aria-label="训练分区">
+          <button id="practice-go-red" type="button">赤 · 弹反</button>
+          <button id="practice-go-yellow" type="button">金 · 追斩</button>
+          <button id="practice-go-blue" type="button">蓝 · 化蝶</button>
+        </nav>
+        <h2 id="practice-room-title"></h2><p id="practice-room-tag"></p>
+        <p id="practice-step" role="status"></p><p id="practice-flight" hidden></p>
+        <div class="practice-sub"><span id="practice-flag"></span><button id="practice-repeat" type="button">重练本区</button><button id="practice-free" type="button">自由练习</button></div>
+      </section>
+    </aside>
+    <div id="final-lock" class="hidden" role="status">Q · 色彩已锁定</div>
+    <div id="boss-subtitle" class="hidden" role="status" aria-live="polite"></div>
+    <aside id="boss-hud" class="hidden" role="meter" aria-label="首席调色官生命" aria-valuemin="0" aria-valuemax="2700" aria-valuenow="2700">
+      <span id="boss-hud-name">首席调色官</span>
+      <div class="boss-trial-clock" aria-hidden="true"></div>
+      <div class="boss-track" aria-hidden="true">
+        <div class="boss-trail"></div><div class="boss-fill"></div><b class="boss-cut"></b>
+        <i style="--tick:65%"></i><i style="--tick:35%"></i><i style="--tick:15%"></i>
+      </div>
+      <div class="boss-ward-track" aria-hidden="true"><i></i><span>◇ 0 · 需红色破盾</span></div>
+      <div class="boss-phase-labels" aria-hidden="true"><span style="--tick:15%">15%</span><span style="--tick:35%">35%</span><span style="--tick:65%">65%</span></div>
+      <svg viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path d="M3 7q9-11 19-2c8 6 35 3 49 3l157 0c20 0 40-3 54 0 7 2 12-1 15-5M12 12q-3-6-8-6m279 6c4-2 8-6 13-7" fill="none" stroke="url(#hud-vine-metal)" stroke-width="2"/><path d="M13 10q13-1 20 1m232-1q12-1 22-2m-223 4h173" fill="none" stroke="#677480" stroke-width=".55"/></svg>
+    </aside>
+    <aside id="combat-hud" class="hidden">
+      <div id="invincible-status" role="status" hidden>◇ 无敌模式</div>
+      <div id="player-health" role="meter" aria-label="生命" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+        <svg class="silver-stream" viewBox="0 0 270 62" aria-hidden="true">
+          <defs>
+            <linearGradient id="silver" x1="0%" y1="0%" x2="23%" y2="100%">
+              <stop stop-color="#f8f8f8"/><stop offset=".27" stop-color="#707075"/><stop offset=".55" stop-color="#232326"/><stop offset=".82" stop-color="#a8a8ac"/><stop offset="1" stop-color="#f8f8f8"/>
+            </linearGradient>
+            <linearGradient id="life-ink" x1="0%" y1="100%" x2="75%" y2="0%">
+              <stop class="life-shadow"/><stop class="life-color" offset=".54"/><stop class="life-light" offset="1"/>
+            </linearGradient>
+            <path id="ink-drop" d="M21 2C20 10 14 10 9 15 1 23 7 31 14 28c9-4 5-17 7-26Z"/>
+          </defs>
+          <path d="M8 28C9 12 34 8 34 5 14 4 1 21 5 33c4 12 18 11 30 13 22 4 37 4 58-3 33-12 58-11 78-3 16 7 31 7 54-1 16-5 29-5 42 1-15-12-31-9-51-4-17 6-28 5-43 0-32-13-55-6-88 4-23 7-53 4-62-3-8-6-5-15 5-23-12 4-15 13-16 16Z" fill="url(#silver)" stroke="#dfdfe2" stroke-width=".6"/>
+          <path d="M18 42q14 3 20 12c3 4 7 4 6 0-3-7 4-9 13-9m-41-8Q4 30 11 20" fill="none" stroke="#bcbcc0" stroke-width="1.25"/>
+          <use href="#hud-blood-vein" class="hud-vine-chroma"/>
+          <use href="#hud-blood-vein" class="hud-vine-pulse"/>
+          <path class="hud-vine-spines" d="M23 44c9 2 16 9 20 12-2-9-7-12-12-13m55 1c5 3 9 2 16-1-3 5-9 7-15 4m104-5c2 4 5 6 11 7-4-4-5-6-5-8m29-6c4-5 9-7 13-7-4 3-7 6-8 7"/>
+          <circle cx="9" cy="11" r="1.5" fill="#dedee0"/><circle cx="2" cy="19" r="1" fill="#dedee0"/>
+        </svg>
+        <div id="ink-drops" aria-hidden="true"></div>
+        <div id="ink-splash" aria-hidden="true"></div>
+      </div>
+    </aside>
+    <div id="story" role="status" aria-live="polite"><span id="speaker"></span><p id="line"></p></div>
+    <aside id="e-skill-hud" class="hud-slot hidden" role="meter" aria-label="E 技能" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+      <svg class="hud-slot-art" viewBox="0 0 84 84" aria-hidden="true">
+        <g class="hud-halo"><use href="#hud-slot-halo" class="hud-halo-drift"/></g>
+        <use href="#hud-slot-frame"/>
+        <circle class="hud-slot-diffusion" cx="42" cy="42" r="39.8" fill="url(#hud-skill-ink)"/>
+
+        <circle class="hud-ready-pulse" cx="42" cy="42" r="38" fill="url(#hud-skill-ready)"/>
+        <use href="#hud-timer-arc" class="hud-timer-progress"/>
+        <svg class="hud-glyph-area" x="12" y="12" width="60" height="60" viewBox="0 0 48 48">
+          <use href="#glyph-red-e" class="hud-color-glyph hud-glyph-red"/>
+          <use href="#glyph-yellow-e" class="hud-color-glyph hud-glyph-yellow"/>
+          <use href="#glyph-blue-e" class="hud-color-glyph hud-glyph-blue"/>
+          <use href="#glyph-black-e" class="hud-color-glyph hud-glyph-black" transform="translate(7.2 7.2) scale(.7)"/>
+        </svg>
+      </svg>
+      <kbd id="pause-e-badge" class="hud-corner-key" aria-hidden="true">E</kbd><span class="hud-sr-only" id="e-skill-time" aria-hidden="true"></span>
+    </aside>
+    <div id="hint" class="hidden"></div>
+    <div id="progress"><span></span></div>
+    <aside id="color-hud" class="hud-slot hidden">
+      <button id="wheel-touch" type="button" aria-label="展开三色能力轮盘" title="Q · 切色">
+        <svg class="hud-slot-art" viewBox="0 0 84 84" aria-hidden="true">
+        <g class="hud-halo"><use href="#hud-slot-halo" class="hud-halo-drift"/></g>
+        <use href="#hud-slot-frame"/>
+        <circle class="hud-slot-diffusion" cx="42" cy="42" r="39.8" fill="url(#hud-skill-ink)"/>
+
+        <circle class="hud-ready-pulse" cx="42" cy="42" r="38" fill="url(#hud-skill-ready)"/>
+        <use href="#hud-timer-arc" class="hud-timer-progress"/>
+        <svg class="hud-glyph-area" x="12" y="12" width="60" height="60" viewBox="0 0 48 48">
+          <use href="#glyph-red-heavy" class="hud-color-glyph hud-glyph-red"/>
+          <use href="#glyph-yellow-heavy" class="hud-color-glyph hud-glyph-yellow"/>
+          <use href="#glyph-blue-heavy" class="hud-color-glyph hud-glyph-blue"/>
+          <use href="#glyph-black-heavy" class="hud-color-glyph hud-glyph-black" transform="translate(7.2 7.2) scale(.7)"/>
+        </svg>
+      </svg>
+      <span id="pause-heavy-badge" class="hud-corner-key" aria-hidden="true">右键</span>
+      </button>
+      <span id="heavy-skill-meter" class="hud-sr-only" role="meter" aria-label="右键技能" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"></span>
+      <!-- Blue mode keeps the charge meter separate from the now simplified skill face. -->
+      <div id="blue-charge-hud" class="hidden" role="meter" aria-label="蓝翼充能" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0">
+        <svg viewBox="0 0 84 84" aria-hidden="true">
+          <use data-blue-feather="1" href="#hud-charge-diamond" x="14" y="4"/>
+          <use data-blue-feather="2" href="#hud-charge-diamond" x="27" y="-4"/>
+          <use data-blue-feather="3" href="#hud-charge-diamond" x="42" y="-7"/>
+          <use data-blue-feather="4" href="#hud-charge-diamond" x="57" y="-4"/>
+          <use data-blue-feather="5" href="#hud-charge-diamond" x="70" y="4"/>
+        </svg>
+      </div>
+    </aside>
+    <div id="wheel-shade" aria-hidden="true"></div>
+    <div id="wheel-switch-ripple" aria-hidden="true"></div>
+    <div id="color-wheel" class="hidden" role="dialog" aria-label="三色能力轮盘"><svg id="wheel-svg" viewBox="-170 -170 340 340" aria-label="鼠标或方向键选择颜色，松开 Q 确认"></svg></div>
+    <div id="touch"><button id="left" aria-label="向左移动">←</button><button id="right" aria-label="向右移动">→</button><button id="jump-touch" aria-label="跳跃">↑</button></div>
+    <div id="combat-touch"><button id="attack-touch" aria-label="普通攻击">斩</button><button id="heavy-touch" aria-label="蓄力突进或忍杀回血">蓄力</button><button id="guard-touch" aria-label="单按弹反">弹反</button><button id="blink-touch" class="hidden" aria-label="追斩标记敌人，无标记时按住左右方向自由瞬移">瞬身</button></div>
+    <section id="cover" class="overlay" aria-labelledby="page-title">
+      <canvas id="title-ink" aria-hidden="true"></canvas>
+      <svg class="title-corner tl" viewBox="0 0 100 100" aria-hidden="true"><path d="M100 .5H14V14H.5v86M9 .5h1m3 5h67M.5 80V12"/><rect width="6" height="6"/></svg>
+      <svg class="title-corner tr" viewBox="0 0 100 100" aria-hidden="true"><path d="M100 .5H14V14H.5v86M9 .5h1m3 5h67M.5 80V12"/><rect width="6" height="6"/></svg>
+      <svg class="title-corner br" viewBox="0 0 100 100" aria-hidden="true"><path d="M100 .5H14V14H.5v86M9 .5h1m3 5h67M.5 80V12"/><rect width="6" height="6"/></svg>
+      <svg class="title-corner bl" viewBox="0 0 100 100" aria-hidden="true"><path d="M100 .5H14V14H.5v86M9 .5h1m3 5h67M.5 80V12"/><rect width="6" height="6"/></svg>
+      <div class="title-layout">
+        <div class="title-brand">
+          <h1 id="page-title" aria-label="异色"><span aria-hidden="true">异</span><span aria-hidden="true">色</span></h1>
+          <div class="title-signature" aria-hidden="true"><svg viewBox="0 0 20 25"><path d="M10 1v23m-7-20 14 15M17 4 3 19m1-7h12m-6-5 4 5-4 5-4-5z"/></svg><span>DIVERGENT<br>HUES</span></div>
+        </div>
+        <nav class="title-menu" aria-label="选择游戏模式">
+          <button id="start" class="title-option" type="button" data-title-mode="practice" aria-label="练习模式 · 进入试验场"><span class="title-label">练习模式</span><small class="title-caption practice-caption">自由练习 · 三色实战引导</small><svg class="title-vine" viewBox="0 0 320 32" preserveAspectRatio="none" aria-hidden="true"><path d="M0 12h320M12 12c22-13 39 13 61 4s31-6 48-2c16 4 25-13 39 9 14-22 23-5 39-9 17-4 26-7 48 2s39-17 61-4M104 13c13 0 18-13 32-7 6 2 11 7 5 10-4 2-6-1-5-3m80 0c-13 0-18-13-32-7-6 2-11 7-5 10 4 2 6-1 5-3"/><path class="title-vein-bud" d="m160 3 2.3 3-2.3 3-2.3-3zm0 17 3 4-3 6-3-6z"/></svg></button>
+          <button id="boss-start" class="title-option" type="button" data-title-mode="boss"><span class="title-label">地面交锋练习</span><small class="title-caption">固定起点 · 约 45 秒 · B 重开</small><svg class="title-vine" viewBox="0 0 320 32" preserveAspectRatio="none" aria-hidden="true"><path d="M0 12h320M12 12c22-13 39 13 61 4s31-6 48-2c16 4 25-13 39 9 14-22 23-5 39-9 17-4 26-7 48 2s39-17 61-4M104 13c13 0 18-13 32-7 6 2 11 7 5 10-4 2-6-1-5-3m80 0c-13 0-18-13-32-7-6 2-11 7-5 10 4 2 6-1 5-3"/><path class="title-vein-bud" d="m160 3 2.3 3-2.3 3-2.3-3zm0 17 3 4-3 6-3-6z"/></svg></button>
+          <button id="story-start" class="title-option" type="button" disabled aria-describedby="story-mode-description"><span class="title-label">剧情模式</span><small id="story-mode-description" class="title-caption">敬请期待</small></button>
+        </nav>
+      </div>
+      <button id="title-sound" type="button" aria-pressed="false" aria-label="开启声音">声音 · 关</button>
+    </section>
+    <section id="prologue" class="overlay hidden" aria-label="剧情开场" data-shot="0">
+      <div class="intro-screen">
+        <img class="intro-frame" alt="高层操纵炼金仪器，窗外的城市逐渐失去颜色" decoding="async">
+        <img class="intro-frame" alt="一只戴手套的手开启阀门，彩色液流围住玻璃容器里的黑影" decoding="async">
+        <img class="intro-frame" alt="几缕幽暗的彩光涌入仪器，监测屏的读数失控" decoding="async">
+        <img class="intro-frame" alt="披着黑斗篷的男主在破石拱与排污管间醒来" decoding="async">
+      </div>
+      <div class="intro-controls">
+        <h2 id="prologue-location" class="intro-location">底层废弃区</h2>
+        <button id="enter-street" class="intro-skip" type="button">跳过序幕 <span aria-hidden="true">→</span></button>
+      </div>
+      <div class="intro-progress" aria-hidden="true"></div>
+    </section>
+    <section id="paused" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pause-title" data-pane="menu">
+      <div class="pause-layout">
+        <div class="pause-brand">
+          <div class="pause-ink" aria-hidden="true"><i></i><i></i></div>
+          <div class="pause-kicker" aria-hidden="true"><svg class="pause-mark" viewBox="0 0 20 20"><path d="M10 1 18 10 10 19 2 10Z M10 6l4 4-4 4-4-4z"/></svg> YISE · PAUSE</div>
+          <h2 id="pause-title" aria-label="异色"><span>异</span><span>色</span></h2>
+          <label class="pause-volume-title" for="master-volume">主音量</label>
+          <div class="pause-volume">
+            <button id="pause-mute" type="button" aria-label="开启声音" aria-pressed="false" title="静音切换"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4Z"/><path class="sound-on" d="M16 8q5 4 0 8m3-11q6 7 0 14"/><path class="sound-off" d="m17 10 4 4m0-4-4 4"/></svg></button>
+            <input id="master-volume" type="range" min="0" max="100" value="100"><output id="master-volume-value" for="master-volume">100%</output>
+          </div>
+          <button id="pause-invincible" type="button" class="pause-invincible" role="switch" aria-label="无敌模式" aria-checked="false" hidden><span>无敌模式</span><span id="pause-invincible-state" aria-hidden="true">关</span></button>
+        </div>
+        <div class="pause-pages">
+          <nav id="pause-menu" class="pause-pane" aria-label="暂停菜单">
+            <button id="resume" class="pause-option" type="button"><span class="title-label">继续游戏</span><svg class="title-vine" viewBox="0 0 320 32" preserveAspectRatio="none" aria-hidden="true"><path d="M0 12h320M12 12c22-13 39 13 61 4s31-6 48-2c16 4 25-13 39 9 14-22 23-5 39-9 17-4 26-7 48 2s39-17 61-4M104 13c13 0 18-13 32-7 6 2 11 7 5 10-4 2-6-1-5-3m80 0c-13 0-18-13-32-7-6 2-11 7-5 10 4 2 6-1 5-3"/><path class="title-vein-bud" d="m160 3 2.3 3-2.3 3-2.3-3zm0 17 3 4-3 6-3-6z"/></svg></button>
+            <button id="pause-keys" class="pause-option" type="button" aria-controls="pause-bindings" aria-expanded="false"><span class="title-label">按键设置</span><svg class="title-vine" viewBox="0 0 320 32" preserveAspectRatio="none" aria-hidden="true"><path d="M0 12h320M12 12c22-13 39 13 61 4s31-6 48-2c16 4 25-13 39 9 14-22 23-5 39-9 17-4 26-7 48 2s39-17 61-4M104 13c13 0 18-13 32-7 6 2 11 7 5 10-4 2-6-1-5-3m80 0c-13 0-18-13-32-7-6 2-11 7-5 10 4 2 6-1 5-3"/><path class="title-vein-bud" d="m160 3 2.3 3-2.3 3-2.3-3zm0 17 3 4-3 6-3-6z"/></svg></button>
+            <button id="pause-restart" class="pause-option restart" type="button"><span class="title-label">重新开始</span><svg class="title-vine" viewBox="0 0 320 32" preserveAspectRatio="none" aria-hidden="true"><path d="M0 12h320M12 12c22-13 39 13 61 4s31-6 48-2c16 4 25-13 39 9 14-22 23-5 39-9 17-4 26-7 48 2s39-17 61-4M104 13c13 0 18-13 32-7 6 2 11 7 5 10-4 2-6-1-5-3m80 0c-13 0-18-13-32-7-6 2-11 7-5 10 4 2 6-1 5-3"/><path class="title-vein-bud" d="m160 3 2.3 3-2.3 3-2.3-3zm0 17 3 4-3 6-3-6z"/></svg></button>
+            <button id="pause-home" class="pause-option" type="button"><span class="title-label">返回主界面</span><svg class="title-vine" viewBox="0 0 320 32" preserveAspectRatio="none" aria-hidden="true"><path d="M0 12h320M12 12c22-13 39 13 61 4s31-6 48-2c16 4 25-13 39 9 14-22 23-5 39-9 17-4 26-7 48 2s39-17 61-4M104 13c13 0 18-13 32-7 6 2 11 7 5 10-4 2-6-1-5-3m80 0c-13 0-18-13-32-7-6 2-11 7-5 10 4 2 6-1 5-3"/><path class="title-vein-bud" d="m160 3 2.3 3-2.3 3-2.3-3zm0 17 3 4-3 6-3-6z"/></svg></button>
+          </nav>
+          <section id="pause-bindings" class="pause-pane" aria-labelledby="binding-title" inert aria-hidden="true">
+            <h3 id="binding-title">按键设置</h3><p id="binding-status" class="pause-status" role="status"></p>
+            <div id="binding-rows"></div>
+            <div class="pause-actions"><button id="binding-back" type="button">返回暂停菜单</button><button id="binding-reset" type="button">恢复默认</button></div>
+            <p class="pause-hint">冲刺不会免伤或穿过敌人；蓝翼飞行时不可冲刺。</p>
+          </section>
+        </div>
+      </div>
+    </section>
+    <section id="defeated" class="overlay hidden"><div class="eyebrow">对练结束</div><h2>再试一次</h2><p>看准卫兵抬手的时机，用跳跃避开攻击。</p><button id="retry-combat" class="primary">重新挑战 →</button><button id="defeat-home" class="secondary">返回主页</button></section>
+    <section id="boss-victory" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="final-title"><div class="eyebrow">首席调色官</div><h2 id="final-title">终局已了</h2><p>所有色彩重归寂静。</p><button id="final-retry" type="button" class="primary">再次挑战</button><button id="final-home" type="button" class="secondary">返回标题</button></section>
+    <section id="ending" class="overlay hidden"><div class="eyebrow">第一章 · 结束</div><h2>异色，已被发现</h2><p>风掀动兜帽，卫兵看见了那一缕有色发丝。<br>在他们眼里，你是一个私藏色彩的罪人。</p><button class="restart primary">再走一次 →</button><button id="ending-home" class="secondary">返回主页</button></section>
+    <div class="vignette"></div>
+  </main>
+  <script src="red-parry-av.js?v=1"></script><script src="game-config.js?v=chain-parry-v1"></script><script src="color-system.js?v=wheel-slow-v1"></script><script src="assets/hero-atlas-metrics.js?v=ink-v3"></script><script src="assets/hero-hair-masks.js?v=ink-v3"></script><script src="boss-spectrum.js?v=blue-prism-v1"></script><script src="boss-snake.js?v=spiral-v1"></script><script src="boss-final.js?v=agency-v2"></script><script src="boss-ground-one.js?v=red-rhythm-v2"></script><script src="boss-overload.js?v=1"></script><script src="boss.js?v=chain-parry-v1"></script><script src="practice-guide.js?v=1"></script><script src="red-combat.js?v=chain-parry-v1"></script><script src="scene-art.js?v=atmosphere-v1"></script><script src="ink-effects.js?v=local-splashes-v1"></script><script src="boss-snake-art.js?v=spiral-v1"></script><script src="boss-art.js?v=overdrive-v1"></script><script src="sanctum-geometry.js?v=side-gate-v3"></script><script src="sanctum-art.js?v=red-rhythm-v2"></script><script src="boss-final-art.js?v=agency-v2"></script><script src="pixel-scene.js?v=chain-parry-v1"></script><script src="title-screen.js?v=ink-title-v1"></script><script src="audio-sfx.js?v=chain-parry-v1"></script><script src="input-bindings.js?v=1"></script><script src="pause-ui.js?v=2"></script><div id="ground-practice-badge">地面交锋练习</div><script src="ground-practice.js"></script><script src="game.js?v=chain-parry-v1"></script>
+  <script src="character-tuning-panel.js?v=tuning-v1"></script>
+</body>
+</html>
